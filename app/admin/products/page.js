@@ -737,6 +737,8 @@ export default function AdminProductsPage() {
   const [loadError, setLoadError] = useState('');
   const [fixingOrder, setFixingOrder] = useState(false);
   const [fixMessage, setFixMessage] = useState('');
+  const [makingThumbs, setMakingThumbs] = useState(false);
+  const [thumbMessage, setThumbMessage] = useState('');
   const [clearingDrafts, setClearingDrafts] = useState(false);
   const [clearMessage, setClearMessage] = useState('');
   const [settingCutoff, setSettingCutoff] = useState(false);
@@ -790,6 +792,43 @@ export default function AdminProductsPage() {
       setSyncMessage(err.message);
     } finally {
       setSyncing(false);
+    }
+  }
+
+  // One-time: creates a small thumbnail of every existing product photo so
+  // the shop grids load faster (see lib/thumbs.js). Calls the backfill in
+  // small batches until it reports nothing left, then the shop switches over
+  // by itself. Safe to click again — photos that already have one are skipped.
+  async function makeShopPhotosLighter() {
+    setMakingThumbs(true);
+    setThumbMessage('Starting…');
+    try {
+      let done = 0;
+      for (let round = 0; round < 60; round += 1) {
+        const res = await fetch('/api/admin/make-thumbnails', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not make the lighter photos.');
+        done += data.created;
+        if (data.ready) {
+          setThumbMessage(
+            data.total === 0
+              ? 'Nothing to do — no photos need it.'
+              : `Done. The shop pages now use lighter photos (${done} made this time). They appear on the site within a minute or two.`
+          );
+          return;
+        }
+        if (data.created === 0) {
+          throw new Error(
+            `${data.remaining} photo${data.remaining === 1 ? '' : 's'} couldn’t be processed, so the shop is still using the original photos. Click again to retry.`
+          );
+        }
+        setThumbMessage(`Making lighter photos… ${data.remaining} to go.`);
+      }
+      setThumbMessage('Still working — click the button again to continue.');
+    } catch (err) {
+      setThumbMessage(err.message);
+    } finally {
+      setMakingThumbs(false);
     }
   }
 
@@ -1171,6 +1210,22 @@ export default function AdminProductsPage() {
           {syncMessage && <p className="text-sm text-forest/80 mt-3">{syncMessage}</p>}
           {fixMessage && <p className="text-sm text-forest/80 mt-2">{fixMessage}</p>}
           {cutoffMessage && <p className="text-sm text-forest/80 mt-2">{cutoffMessage}</p>}
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-forest/10">
+          <p className="text-[11px] uppercase tracking-widest text-forest/50 mb-3">Shop speed</p>
+          <button
+            onClick={makeShopPhotosLighter}
+            disabled={makingThumbs}
+            className="border border-forest/30 text-forest-dark px-4 py-2.5 text-xs uppercase tracking-widest hover:bg-forest/10 disabled:opacity-60"
+          >
+            {makingThumbs ? 'Working…' : 'Make shop photos lighter'}
+          </button>
+          <p className="text-xs text-forest/60 mt-2 max-w-md">
+            One-time. Creates a small copy of each photo for the shop grids so they load faster. Your
+            original photos and product pages are not changed.
+          </p>
+          {thumbMessage && <p className="text-sm text-forest/80 mt-2">{thumbMessage}</p>}
         </div>
       </div>
 
