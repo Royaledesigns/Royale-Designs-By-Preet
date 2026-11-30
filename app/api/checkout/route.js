@@ -81,9 +81,11 @@ export async function POST(request) {
         currency: 'aud',
         unit_amount: Math.round(product.price * 100),
         product_data: {
-          name: item.size === 'One Size' ? product.title : `${product.title} — Size: ${item.size}`,
+          name: `${product.title}${product.code ? ` (${product.code})` : ''}${
+            item.size === 'One Size' ? '' : ` — Size: ${item.size}`
+          }`,
           images: [product.image],
-          metadata: { handle: product.handle, size: item.size },
+          metadata: { handle: product.handle, size: item.size, code: product.code || '' },
         },
       },
     }));

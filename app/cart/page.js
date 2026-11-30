@@ -77,6 +77,7 @@ export default function CartPage() {
                 <Link href={`/product/${item.handle}`} className="font-serif text-lg text-forest-dark hover:text-gold">
                   {item.title}
                 </Link>
+                {item.code && <p className="text-xs text-forest/60 tracking-wide">Code: {item.code}</p>}
                 {item.size !== 'One Size' && <p className="text-sm text-forest/80">Size: {item.size}</p>}
                 <p className="text-sm text-forest/80 mt-1">
                   <Price amountAud={item.price} />
@@ -170,7 +171,7 @@ export default function CartPage() {
                 `Hi! I'd like to order:\n${items
                   .map(
                     (i) =>
-                      `• ${i.title}${i.size !== 'One Size' ? ` — Size: ${i.size}` : ''}${i.qty > 1 ? ` x${i.qty}` : ''}`
+                      `• ${i.title}${i.code ? ` (${i.code})` : ''}${i.size !== 'One Size' ? ` — Size: ${i.size}` : ''}${i.qty > 1 ? ` x${i.qty}` : ''}`
                   )
                   .join('\n')}\n\nTotal: ${formatMoney(subtotal, 'AUD')} (before shipping). Is everything available?`
               )}`}

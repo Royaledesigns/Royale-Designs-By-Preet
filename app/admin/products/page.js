@@ -487,8 +487,19 @@ function ProductCard({ product, onSaved, onDeleted }) {
           <span className="text-[10px] uppercase tracking-widest text-gold-dark">
             {product.source === 'instagram' ? 'From Instagram' : isUnsavedNew ? 'New product' : 'Manual'} ·{' '}
             {product.status}
+            {product.code && <> · <span className="text-forest-dark">{product.code}</span></>}
           </span>
           <div className="flex items-center gap-3">
+            {product.code && (
+              <a
+                href={`/admin/qr?id=${encodeURIComponent(product.id)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[10px] uppercase tracking-widest text-forest/70 hover:text-gold underline underline-offset-2"
+              >
+                QR label
+              </a>
+            )}
             {product.instagramPermalink && (
               <a
                 href={product.instagramPermalink}
@@ -1000,6 +1011,7 @@ export default function AdminProductsPage() {
     if (!query) return true;
     return (
       (p.title || '').toLowerCase().includes(query) ||
+      (p.code || '').toLowerCase().includes(query.replace(/^rd\s*-?\s*/, 'rd-')) ||
       (p.description || '').toLowerCase().includes(query) ||
       (p.category || '').toLowerCase().includes(query)
     );
@@ -1210,6 +1222,22 @@ export default function AdminProductsPage() {
           {syncMessage && <p className="text-sm text-forest/80 mt-3">{syncMessage}</p>}
           {fixMessage && <p className="text-sm text-forest/80 mt-2">{fixMessage}</p>}
           {cutoffMessage && <p className="text-sm text-forest/80 mt-2">{cutoffMessage}</p>}
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-forest/10">
+          <p className="text-[11px] uppercase tracking-widest text-forest/50 mb-3">Product codes</p>
+          <a
+            href="/admin/qr"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-block border border-forest/30 text-forest-dark px-4 py-2.5 text-xs uppercase tracking-widest hover:bg-forest/10"
+          >
+            Print QR labels
+          </a>
+          <p className="text-xs text-forest/60 mt-2 max-w-md">
+            Every product has a short code (like RD-0123). The labels have a QR that opens the product, plus
+            the code, name and price. Customers can also type royaledesigns.com.au/p/RD-0123.
+          </p>
         </div>
 
         <div className="mt-8 pt-6 border-t border-forest/10">

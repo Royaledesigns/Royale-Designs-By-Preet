@@ -174,6 +174,11 @@ export default async function ProductPage({ params }) {
         <div>
           <p className="uppercase text-xs tracking-widest text-gold-dark mb-2">{category?.label}</p>
           <h1 className="font-serif text-4xl text-forest-dark leading-tight">{product.title}</h1>
+          {product.code && (
+            <p className="mt-2 text-xs uppercase tracking-widest text-forest/60">
+              Product code: <span className="text-forest-dark">{product.code}</span>
+            </p>
+          )}
           <p className="mt-3 text-2xl">
             <Price amountAud={product.price} showEstimateNote />
           </p>

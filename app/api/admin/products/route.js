@@ -1,9 +1,18 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { getAllProductsAdmin, upsertProduct, publishRank } from '@/lib/catalog';
+import { getAllProductsAdmin, upsertProduct, publishRank, ensureProductCodes } from '@/lib/catalog';
 import { deleteImage } from '@/lib/blob';
 
 export async function GET() {
+  // Numbers any product that doesn't have a code yet (a no-op, and no
+  // database write, once they all do) — so existing products get theirs the
+  // first time the admin page is opened after this feature shipped.
+  try {
+    const { assigned } = await ensureProductCodes();
+    if (assigned > 0) revalidatePath('/', 'layout');
+  } catch (err) {
+    console.error('Could not assign product codes:', err);
+  }
   const products = await getAllProductsAdmin();
   // Most-recently published on top (drafts fall back to when they were
   // created, since they have no publishedAt yet).

@@ -30,7 +30,7 @@ function buildOrderLink(product, size, qty, isUnsized) {
 // product name already typed so the question arrives with context.
 function buildSizeAskLink(product) {
   const number = siteConfig.phone.replace(/[^0-9]/g, '');
-  const message = `Hi! I'm interested in ${product.title}. Could you tell me if it's available in another size?`;
+  const message = `Hi! I'm interested in ${product.title}${product.code ? ` (${product.code})` : ''}. Could you tell me if it's available in another size?`;
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
