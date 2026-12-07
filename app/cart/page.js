@@ -10,6 +10,8 @@ import { convert, formatMoney } from '@/lib/currency';
 import siteConfig from '@/components/SiteConfig';
 import { logContactEvent } from '@/lib/track-event';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.royaledesigns.com.au';
+
 // Mirrors SHIPPING_REGIONS' `amount` (in cents) in app/api/checkout/route.js
 // — kept in sync there since that's what actually gets charged. This copy
 // is only used to show the shopper a running total on this page before they
@@ -171,7 +173,7 @@ export default function CartPage() {
                 `Hi! I'd like to order:\n${items
                   .map(
                     (i) =>
-                      `• ${i.title}${i.code ? ` (${i.code})` : ''}${i.size !== 'One Size' ? ` — Size: ${i.size}` : ''}${i.qty > 1 ? ` x${i.qty}` : ''}`
+                      `• ${i.title}${i.code ? ` (${i.code})` : ''}${i.size !== 'One Size' ? ` — Size: ${i.size}` : ''}${i.qty > 1 ? ` x${i.qty}` : ''}\n  ${SITE_URL}/product/${i.handle}`
                   )
                   .join('\n')}\n\nTotal: ${formatMoney(subtotal, 'AUD')} (before shipping). Is everything available?`
               )}`}

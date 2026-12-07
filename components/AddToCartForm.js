@@ -9,6 +9,7 @@ import { logContactEvent } from '@/lib/track-event';
 import siteConfig from './SiteConfig';
 import SizeSelect from './SizeSelect';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.royaledesigns.com.au';
 const CUSTOM_SIZE = 'Custom (contact us for measurements)';
 const ONE_SIZE = 'One Size';
 
@@ -22,7 +23,11 @@ function buildOrderLink(product, size, qty, isUnsized) {
   const qtyLine = qty > 1 ? ` x${qty}` : '';
   const total = formatMoney(product.price * qty, 'AUD');
   const customNote = size === CUSTOM_SIZE ? ' (custom stitched to my measurements)' : '';
-  const message = `Hi! I'd like to order: ${product.title}${sizeLine}${customNote}${qtyLine} — ${total}. Is it available?`;
+  // The product link makes WhatsApp show a preview card with the outfit's
+  // photo and name in the chat (the page's share image), so the enquiry
+  // arrives with a picture. wa.me can't attach a photo itself.
+  const codeText = product.code ? ` (${product.code})` : '';
+  const message = `Hi! I'd like to order: ${product.title}${codeText}${sizeLine}${customNote}${qtyLine} — ${total}. Is it available?\n${SITE_URL}/product/${product.handle}`;
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
@@ -30,7 +35,7 @@ function buildOrderLink(product, size, qty, isUnsized) {
 // product name already typed so the question arrives with context.
 function buildSizeAskLink(product) {
   const number = siteConfig.phone.replace(/[^0-9]/g, '');
-  const message = `Hi! I'm interested in ${product.title}${product.code ? ` (${product.code})` : ''}. Could you tell me if it's available in another size?`;
+  const message = `Hi! I'm interested in ${product.title}${product.code ? ` (${product.code})` : ''}. Could you tell me if it's available in another size?\n${SITE_URL}/product/${product.handle}`;
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
