@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import Header from './Header';
 import Footer from './Footer';
 import ChatWidget from './ChatWidget';
+import CurrencyPrompt from './CurrencyPrompt';
 
 // The admin dashboard (/admin/*) is a work tool Preet uses on her phone to
 // manage products, not a page a customer ever sees — so it doesn't need the
@@ -25,6 +26,7 @@ export default function SiteChrome({ children }) {
   return (
     <>
       <Header />
+      <CurrencyPrompt />
       <main className="min-h-[60vh]">{children}</main>
       <Footer />
       <ChatWidget />
