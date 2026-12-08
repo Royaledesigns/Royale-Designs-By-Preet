@@ -18,64 +18,66 @@ export const revalidate = 300;
 // A category not listed here (a newly added one before this is updated)
 // falls back to the original generic copy below.
 //
-// Every title also ends in "| Worldwide Shipping": the Melbourne part is
-// deliberately kept (it's still the edge against India-wide catalogs for
-// local/Australian search intent), but on its own it reads as a
-// Melbourne-only shop to a USA/Canada/UK searcher — this one phrase is
-// what tells them, right in the title, that they can order too.
+// Every title also ends in "| Ships to UK, USA & Canada" (was "Worldwide
+// Shipping", changed 8 Dec 2026 because the shop only ships to Australia,
+// the USA, Canada, the UK, New Zealand and Europe, not worldwide): the
+// Melbourne part is deliberately kept (it's still the edge against
+// India-wide catalogs for local/Australian search intent), but on its own
+// it reads as a Melbourne-only shop to a USA/Canada/UK searcher — this one
+// phrase tells them, right in the title, that they can order too.
 const CATEGORY_SEO = {
   'bridal-wear-outfits': {
-    title: 'Bridal Wear Melbourne | Worldwide Shipping',
+    title: 'Bridal Wear Melbourne | Ships to UK, USA & Canada',
     description:
-      'Indian & Pakistani bridal wear from our Melbourne boutique — lehengas, ghararas and sharara sets for engagements, sangeets and wedding day, custom stitched to your measurements and delivered worldwide.',
+      'Indian & Pakistani bridal wear from our Melbourne boutique — lehengas, ghararas and sharara sets for engagements, sangeets and wedding day, custom stitched to your measurements and delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   },
   lehengas: {
-    title: 'Lehengas Melbourne | Worldwide Shipping',
+    title: 'Lehengas Melbourne | Ships to UK, USA & Canada',
     description:
       'Bridal and party lehengas from our Melbourne-based boutique — embellished, embroidered styles custom stitched to your measurements and delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   },
   'gharara-sets': {
-    title: 'Gharara Suits Melbourne | Worldwide Shipping',
+    title: 'Gharara Suits Melbourne | Ships to UK, USA & Canada',
     description:
       'Shop gharara suits online from Royale Designs by Preet in Melbourne — richly embellished sets custom tailored for weddings, sangeets and festive occasions, delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   },
   'sharara-sets': {
-    title: 'Sharara Suits Melbourne | Worldwide Shipping',
+    title: 'Sharara Suits Melbourne | Ships to UK, USA & Canada',
     description:
       'Sharara sets from our Melbourne boutique — flowing, embellished silhouettes custom stitched to your measurements for weddings and festive wear, delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   },
   anarkalis: {
-    title: 'Anarkali Suits Melbourne | Worldwide Shipping',
+    title: 'Anarkali Suits Melbourne | Ships to UK, USA & Canada',
     description:
       'Shop Anarkali suits online from our Melbourne-based boutique — elegant floor-length silhouettes custom stitched to your measurements for weddings, parties and festive occasions, delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   },
   suits: {
-    title: 'Punjabi Partywear Suits Melbourne | Worldwide Shipping',
+    title: 'Punjabi Partywear Suits Melbourne | Ships to UK, USA & Canada',
     description:
       'Punjabi partywear suits online from our Melbourne boutique — custom stitched to your measurements and delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   },
   'casual-wear-suits': {
-    title: 'Casual Wear Suits Melbourne | Worldwide Shipping',
+    title: 'Casual Wear Suits Melbourne | Ships to UK, USA & Canada',
     description:
       'Everyday Indian suits from our Melbourne-based boutique — comfortable, custom-stitched casual wear delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   },
   'pakistani-mirror-dupattas': {
-    title: 'Pakistani Mirror Dupattas Melbourne | Worldwide Shipping',
+    title: 'Pakistani Mirror Dupattas Melbourne | Ships to UK, USA & Canada',
     description:
       'Shop Pakistani mirror-work dupattas online from our Melbourne boutique — statement pieces to complete any outfit, delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   },
   'heels-punjabi-jutti': {
-    title: 'Punjabi Jutti & Heels Melbourne | Worldwide Shipping',
+    title: 'Punjabi Jutti & Heels Melbourne | Ships to UK, USA & Canada',
     description:
       'Punjabi jutti and heels online from our Melbourne-based boutique — the finishing touch for any bridal or festive outfit, delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   },
   'kids-wear': {
-    title: 'Kids Indian Wear Melbourne | Worldwide Shipping',
+    title: 'Kids Indian Wear Melbourne | Ships to UK, USA & Canada',
     description:
       'Kids ethnic wear online from our Melbourne boutique — festive and wedding outfits for the little ones, delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   },
   jewellery: {
-    title: 'Indian Jewellery Melbourne | Worldwide Shipping',
+    title: 'Indian Jewellery Melbourne | Ships to UK, USA & Canada',
     description:
       'Bridal and party jewellery sets online from our Melbourne-based boutique — the finishing touch for any ethnic outfit, delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   },
@@ -90,7 +92,7 @@ export async function generateMetadata({ params }) {
     title: seo?.title || category.label,
     description:
       seo?.description ||
-      `Shop ${category.label.toLowerCase()} — premium South Asian bridal & ethnic wear, thoughtfully customised for you and delivered worldwide.`,
+      `Shop ${category.label.toLowerCase()} — premium South Asian bridal & ethnic wear, thoughtfully customised for you and delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.`,
     alternates: { canonical: `/shop/${categorySlug}` },
   };
 }
@@ -112,6 +114,37 @@ const CATEGORY_INTRO = {
   jewellery: 'Bridal and party jewellery sets to finish any ethnic outfit',
 };
 
+// A second short paragraph per category, written in plain sentences that
+// naturally use the other ways shoppers search for the same thing ("Punjabi
+// suits Melbourne", "Pakistani suits online Australia", "gharara for
+// sangeet"…). It is real, readable copy for customers first — no keyword
+// lists, no repeating the same phrase — which is what Google rewards and
+// what keeps this clear of "keyword stuffing".
+const CATEGORY_EXTRA = {
+  'bridal-wear-outfits':
+    'Looking for an Indian or Pakistani bridal outfit in Melbourne? Browse bridal lehengas, gharara suits and sharara sets for your engagement, mehndi, sangeet or wedding day. Every outfit can be custom stitched to your measurements, and our team is happy to help you choose.',
+  lehengas:
+    'From bridal lehengas to lighter party lehengas for engagements and receptions, each design is custom stitched to your measurements. Visit us in Tarneit, Melbourne, or order online from anywhere we ship.',
+  'gharara-sets':
+    'A gharara suit is a classic choice for a mehndi, sangeet or Eid celebration. Choose a ready-to-wear gharara in your size or have one custom stitched, with shipping across Australia and to the UK, USA, Canada, New Zealand and Europe.',
+  'sharara-sets':
+    'Looking for a sharara suit online in Australia? Our sharara sets are made for weddings, sangeets, Eid and festive occasions, in ready-to-wear sizes or custom stitched to fit you, with shipping from Melbourne.',
+  anarkalis:
+    'Our Anarkali suits are floor-length and flowing, in embroidered and embellished styles for weddings, engagements and parties. Order ready-to-wear sizes or have an Anarkali custom stitched, delivered from Melbourne.',
+  suits:
+    'Shop Punjabi suits online in Australia: heavy partywear salwar suits and embroidered Punjabi suits for weddings, Lohri, Vaisakhi and family celebrations, available ready-to-wear or custom stitched in Melbourne.',
+  'casual-wear-suits':
+    'Light, comfortable Pakistani and Indian suits for everyday, festive visits and family gatherings, available ready-to-wear or custom stitched, with shipping from Melbourne.',
+  'pakistani-mirror-dupattas':
+    'Pakistani mirror-work dupattas to pair with a plain or embroidered suit for weddings, mehndi and festive occasions.',
+  'heels-punjabi-jutti':
+    'Traditional Punjabi jutti and embellished heels to finish a bridal, wedding-guest or festive outfit, in sizes to suit.',
+  'kids-wear':
+    'Indian ethnic wear for kids, including festive suits and wedding-season outfits for the little ones, from our Tarneit, Melbourne boutique.',
+  jewellery:
+    'Bridal and party jewellery sets, including kundan and statement necklace sets, to finish an Indian or Pakistani outfit for weddings and festive occasions.',
+};
+
 export default async function CategoryPage({ params }) {
   const { category: categorySlug } = await params;
   const category = getCategory(categorySlug);
@@ -127,6 +160,9 @@ export default async function CategoryPage({ params }) {
         Preet, an Indian and Pakistani clothing boutique in Tarneit, Melbourne. Every piece is
         thoughtfully customised for you and delivered to {siteConfig.shipsTo.join(', ')}.
       </p>
+      {CATEGORY_EXTRA[categorySlug] && (
+        <p className="text-forest/80 max-w-3xl mb-8 leading-relaxed">{CATEGORY_EXTRA[categorySlug]}</p>
+      )}
 
       <div className="flex flex-wrap gap-2 mb-10">
         <Link

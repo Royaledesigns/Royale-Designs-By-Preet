@@ -5,8 +5,9 @@ export const metadata = {
   // "Melbourne" keeps the local-search edge (see the category page's
   // CATEGORY_SEO comment for why); "Worldwide Shipping" is what's missing
   // for a USA/Canada/UK searcher — without it, the title alone gives them
-  // no reason to think this site ships to them at all.
-  title: 'Shop Indian & Pakistani Ethnic Wear Melbourne | Worldwide Shipping',
+  // no reason to think this site ships to them at all. (Was "Worldwide
+  // Shipping" until 8 Dec 2026 — corrected, the shop doesn't ship worldwide.)
+  title: 'Shop Indian & Pakistani Ethnic Wear Melbourne | Ships to UK, USA & Canada',
   description:
     'Browse the full collection from our Melbourne-based boutique — lehengas, gharara sets, anarkalis and suits, handcrafted to order and delivered to Australia, the USA, Canada, the UK, New Zealand and Europe.',
   alternates: { canonical: '/shop' },
