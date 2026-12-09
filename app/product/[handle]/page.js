@@ -25,6 +25,14 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.royaledesigns.
 // revalidatePath('/', 'layout'), so those still show up immediately.
 export const revalidate = 3600;
 
+// Without a generateStaticParams export (even an empty one) Next.js treats
+// this whole route as dynamic and ignores `revalidate`, so every visit ran
+// the server. Returning [] means "build nothing up front, but cache each
+// page the first time it's visited and refresh it per `revalidate`".
+export async function generateStaticParams() {
+  return [];
+}
+
 // Search-result snippets get cut off around 155-160 characters, so a
 // meta description longer than that just gets truncated by Google anyway —
 // this trims it ourselves, on a clean word boundary, instead.
