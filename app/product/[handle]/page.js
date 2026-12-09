@@ -16,12 +16,14 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.royaledesigns.
 // Products can be added at any time from the admin dashboard (including
 // ones pulled in from Instagram), so this page is rendered on demand rather
 // than pre-built at deploy time — revalidate keeps it cached briefly for
-// speed without needing a redeploy for new products to appear. 5 minutes
-// (not 30 seconds) because every regeneration re-reads the catalog from the
-// database — the 30-second interval across every product/category/shop
-// page was enough regeneration traffic on its own to blow through the
-// database's free monthly command quota in a single busy day.
-export const revalidate = 300;
+// speed without needing a redeploy for new products to appear. 1 hour
+// (not 30 seconds or 5 minutes) because every regeneration re-reads the
+// catalog from the database and uses Vercel function CPU — the 30-second
+// interval blew through the database's free quota in a single busy day, and
+// at 5 minutes Googlebot crawling ~215 products pushed Vercel's free "Active
+// CPU" allowance to 75%. Admin edits (add/edit/delete a product) call
+// revalidatePath('/', 'layout'), so those still show up immediately.
+export const revalidate = 3600;
 
 // Search-result snippets get cut off around 155-160 characters, so a
 // meta description longer than that just gets truncated by Google anyway —

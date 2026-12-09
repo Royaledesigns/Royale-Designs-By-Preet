@@ -6,7 +6,7 @@ import { getProductByCode } from '@/lib/catalog';
 // short address makes a simpler, easier-to-scan QR) and what a customer can
 // type if they only have the code. The product page itself stays the one
 // real, indexable address — this just forwards to it.
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata = {
   robots: { index: false, follow: true },

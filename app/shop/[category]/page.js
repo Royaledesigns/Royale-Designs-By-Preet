@@ -9,7 +9,7 @@ import siteConfig from '@/components/SiteConfig';
 // the database, and the old 30-second interval across every page was
 // enough regeneration traffic on its own to blow through the database's
 // free monthly command quota in a single busy day.
-export const revalidate = 300;
+export const revalidate = 3600;
 
 // Melbourne-qualified title/description per category, aimed at local search
 // intent ("lehenga shop melbourne", "punjabi suits online australia", etc) —
