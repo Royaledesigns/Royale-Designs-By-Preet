@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getInstagramToken } from '@/lib/instagram-token';
 
 // Pulls your most recent Instagram posts so the homepage can show a live
 // "Shop the Feed" section instead of hand-updated photos.
@@ -18,7 +19,7 @@ import { NextResponse } from 'next/server';
 export const revalidate = 3600;
 
 export async function GET() {
-  const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+  const token = await getInstagramToken();
 
   if (!token) {
     return NextResponse.json({ configured: false, posts: [] });

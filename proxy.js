@@ -49,5 +49,5 @@ export const config = {
   // the Stripe webhook (Stripe calls this directly — it has no cookie
   // and must never be asked for a password), and the site-login page/API
   // themselves (otherwise nobody could ever reach the unlock screen).
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|images/|api/webhooks|api/site-login|site-login).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|images/|api/webhooks|api/cron|api/site-login|site-login).*)'],
 };

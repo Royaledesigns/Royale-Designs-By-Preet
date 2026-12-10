@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAllProductsAdmin, patchProductFields } from '@/lib/catalog';
 import { isBlobConfigured, rehostImage } from '@/lib/blob';
+import { getInstagramToken } from '@/lib/instagram-token';
 
 // One-time (and safely re-runnable) migration of product photos from
 // Vercel Blob to Cloudflare R2 — see lib/blob.js's file header for why.
@@ -39,7 +40,7 @@ const DEFAULT_BATCH_SIZE = 10;
 const MAX_BATCH_SIZE = 30;
 
 async function freshInstagramUrl(mediaId) {
-  const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+  const token = await getInstagramToken();
   if (!token) return null;
   try {
     const res = await fetch(

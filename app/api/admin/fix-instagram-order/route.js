@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isKvConfigured } from '@/lib/kv';
 import { getAllProductsAdmin, patchProductFields } from '@/lib/catalog';
+import { getInstagramToken } from '@/lib/instagram-token';
 
 // One-time repair for drafts pulled in by earlier "Check Instagram" syncs —
 // before the ordering fix, each draft's createdAt was stamped with
@@ -14,7 +15,7 @@ import { getAllProductsAdmin, patchProductFields } from '@/lib/catalog';
 // publishedAt, which this bug never affected. Safe to run more than once;
 // anything already correct is left alone.
 export async function POST() {
-  const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+  const token = await getInstagramToken();
   if (!token) {
     return NextResponse.json(
       { error: 'INSTAGRAM_ACCESS_TOKEN is not set — can’t look up real post dates.' },

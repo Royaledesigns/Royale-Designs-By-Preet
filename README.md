@@ -162,15 +162,16 @@ until you set it up — nothing breaks if you skip this.
 5. Redeploy / restart the app — the "Shop the Feed" section will appear on
    the homepage automatically once posts load.
 
-**Every ~50–60 days**, refresh the token before it expires (Meta invalidates
-it after 60 days). Run this once and update `INSTAGRAM_ACCESS_TOKEN` with
-the new value it returns:
-
-```bash
-curl -i -X GET "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=YOUR_CURRENT_TOKEN"
-```
-
-A calendar reminder every 7–8 weeks is the simplest way to not forget this.
+**The token refreshes itself.** A daily job (`vercel.json` →
+`/api/cron/refresh-instagram-token`) swaps it for a fresh 60-day token every
+~20 days and keeps the newest one in the database (see
+`lib/instagram-token.js`). `INSTAGRAM_ACCESS_TOKEN` in Vercel is only the
+starting point. If the token ever fully expires (for example the job was
+broken for 60 days), generate a new one in the Meta dashboard and paste it
+into `INSTAGRAM_ACCESS_TOKEN` — the saved copy is ignored automatically and
+the new one takes over and is refreshed from then on. Optional but
+recommended: add a random `CRON_SECRET` environment variable in Vercel so
+only Vercel's scheduler can trigger the job.
 
 Note this feed only shows your recent **photos and captions with a link
 back to Instagram** — it can't pull prices, sizes or inventory, since

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getInstagramSyncCutoff, getSeenInstagramIds, upsertProduct } from '@/lib/catalog';
 import { isKvConfigured, kv } from '@/lib/kv';
 import { isBlobConfigured, rehostImage } from '@/lib/blob';
+import { getInstagramToken } from '@/lib/instagram-token';
 
 // Pulls your most recent Instagram posts (photos and videos, up to
 // MAX_POSTS) and creates a draft product for any that aren't already in the
@@ -54,7 +55,7 @@ function truncateAtWord(text, max) {
 }
 
 export async function POST() {
-  const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+  const token = await getInstagramToken();
 
   if (!token) {
     return NextResponse.json(

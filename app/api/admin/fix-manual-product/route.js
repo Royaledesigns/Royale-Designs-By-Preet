@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAllProductsAdmin, patchProductFields } from '@/lib/catalog';
 import { rehostImage } from '@/lib/blob';
+import { getInstagramToken } from '@/lib/instagram-token';
 
 // One-off helper for recovering the handful of manually-uploaded products
 // that have no `instagramMediaId` on file (so the batch migrate-to-r2
@@ -66,7 +67,7 @@ export async function POST(request) {
     }
   }
 
-  const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+  const token = await getInstagramToken();
   if (!token) {
     return NextResponse.json({ error: 'INSTAGRAM_ACCESS_TOKEN isn’t configured.' }, { status: 400 });
   }
