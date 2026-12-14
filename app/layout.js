@@ -3,6 +3,7 @@ import { Analytics } from '@vercel/analytics/next';
 import { CartProvider } from '@/lib/cart-context';
 import { CurrencyProvider } from '@/lib/currency-context';
 import SiteChrome from '@/components/SiteChrome';
+import GoogleTag from '@/components/GoogleTag';
 import siteConfig from '@/components/SiteConfig';
 
 // Every page's canonical URL, sitemap entries, and Open Graph/Twitter image
@@ -168,6 +169,9 @@ export default function RootLayout({ children }) {
             counts, page views, referrers and countries under the project's
             Analytics tab. No separate account/sign-up needed. */}
         <Analytics />
+        {/* Google Analytics / Google Ads tag — does nothing until its IDs are
+            set in Vercel (see components/GoogleTag.js). */}
+        <GoogleTag />
         {/* Cloudflare Web Analytics — free, unlimited (no monthly event cap,
             unlike Vercel Analytics' Hobby-plan quota). Added as a plain
             manual snippet rather than turning on Cloudflare's proxy for the
