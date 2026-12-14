@@ -45,9 +45,15 @@ export async function proxy(request) {
 }
 
 export const config = {
-  // Runs on every route except: Next.js internals, files in /public,
-  // the Stripe webhook (Stripe calls this directly — it has no cookie
-  // and must never be asked for a password), and the site-login page/API
-  // themselves (otherwise nobody could ever reach the unlock screen).
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|images/|api/webhooks|api/cron|api/site-login|site-login).*)'],
+  // Only the admin area needs this file. Running it on public pages made
+  // every visit (and every background link prefetch) start a server
+  // function even when the page itself came straight from the cache, which
+  // was most of the site's Vercel "Active CPU" use. Public pages now skip it
+  // and are served directly from the cache.
+  //
+  // NOTE: because of this, the optional SITE_PASSWORD "coming soon" gate
+  // above no longer covers public pages. To use it again, put the old
+  // catch-all matcher back:
+  // '/((?!_next/static|_next/image|favicon.ico|images/|api/webhooks|api/cron|api/site-login|site-login).*)'
+  matcher: ['/admin/:path*', '/api/admin/:path*'],
 };
