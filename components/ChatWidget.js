@@ -2,23 +2,22 @@
 
 import { useEffect, useRef, useState } from 'react';
 import siteConfig from '@/components/SiteConfig';
+import { SHIPPING_REGIONS, HANDLING_TIME_DAYS } from '@/lib/shipping';
 
 // Floating "chat with us" widget shown on every page (mounted once in
 // app/layout.js). Answers common questions (shipping, sizing, returns,
 // custom stitching, etc.) using the AI assistant at /api/chat, which is
 // grounded in real facts about the business so it doesn't make things up.
-const GREETING = `Hi! I'm here to help with questions about ${siteConfig.shortName} — shipping, sizing, custom orders, returns and more. What would you like to know?`;
+const GREETING = `Hi! I can help you find an outfit for your occasion, or answer questions about shipping, custom made pieces and ordering. What are you looking for?`;
 
 // Shipping questions are BY FAR the most common thing customers ask, and
 // the answer is always one of a handful of fixed facts — so instead of
-// waiting on the AI for these, we answer instantly, straight from
-// siteConfig, with zero network round-trip. Anything else still goes to
-// the AI assistant.
-const REGION_INFO = {
-  AU: { label: 'Australia', amount: 20, delivery: '5–7 business days' },
-  NZ: { label: 'New Zealand', amount: 30, delivery: '5–8 business days' },
-  INTL: { label: 'the USA, Canada, UK or Europe', amount: 60, delivery: '6–9 business days' },
-};
+// waiting on the AI for these, we answer instantly with zero network
+// round-trip. Prices and times come from lib/shipping.js, the same source
+// as the product pages and Google's shipping info, so they can't drift.
+// Anything else goes to the AI assistant.
+const REGION_LABELS = { AU: 'Australia', NZ: 'New Zealand', INTL: 'the USA, Canada, UK or Europe' };
+const MAKING_TIME = `${Math.round(HANDLING_TIME_DAYS.min / 7)}–${Math.round(HANDLING_TIME_DAYS.max / 7)} weeks`;
 const SUPPORTED_COUNTRY_ALIASES = [
   { region: 'AU', names: ['australia', 'aus'] },
   { region: 'NZ', names: ['new zealand', 'nz'] },
@@ -57,8 +56,8 @@ function getInstantShippingReply(text) {
 
   const region = findShippingRegion(lower);
   if (region) {
-    const info = REGION_INFO[region];
-    return `Yes, we ship to ${info.label} — flat rate $${info.amount} AUD, estimated ${info.delivery} from dispatch. Every piece is made to order, so please allow processing time before dispatch too.`;
+    const info = SHIPPING_REGIONS[region];
+    return `Yes, we ship to ${REGION_LABELS[region]}: $${info.amount / 100} AUD standard shipping, about ${info.delivery.min}–${info.delivery.max} business days after dispatch. Every piece is made to order, so allow about ${MAKING_TIME} for making first. Express is available on request, just ask on WhatsApp.`;
   }
 
   const unsupported = KNOWN_UNSUPPORTED_COUNTRIES.find((c) => lower.includes(c));
@@ -69,25 +68,38 @@ function getInstantShippingReply(text) {
   return `We currently deliver to ${siteConfig.shipsTo.join(', ')}. Where are you hoping to ship to?`;
 }
 
-// Renders "WhatsApp" mentions in a reply (instant or AI-generated) as an
-// actual clickable link, rather than plain text a shopper has to go find
-// the number for themselves.
+// Turns "WhatsApp" mentions and links to this website in a reply into real
+// clickable links (product suggestions arrive as full royaledesigns.com.au
+// URLs). Only links to this site are made clickable — anything else stays
+// plain text.
+const SITE_LINK = /(https?:\/\/(?:www\.)?royaledesigns\.com\.au\/[^\s)]*[^\s).,!?])/gi;
+
 function renderWithLinks(text) {
-  return text.split(/(WhatsApp)/gi).map((part, i) =>
-    /^whatsapp$/i.test(part) ? (
-      <a
-        key={i}
-        href={siteConfig.social.whatsapp}
-        target="_blank"
-        rel="noreferrer"
-        className="underline font-medium hover:text-gold"
-      >
-        {part}
-      </a>
-    ) : (
-      part
-    )
-  );
+  return text.split(SITE_LINK).flatMap((chunk, i) => {
+    if (i % 2 === 1) {
+      const path = chunk.replace(/^https?:\/\/(?:www\.)?royaledesigns\.com\.au/i, '') || '/';
+      return [
+        <a key={`l${i}`} href={path} className="underline font-medium hover:text-gold break-words">
+          {path.startsWith('/product/') ? 'View piece' : chunk}
+        </a>,
+      ];
+    }
+    return chunk.split(/(WhatsApp)/gi).map((part, j) =>
+      /^whatsapp$/i.test(part) ? (
+        <a
+          key={`w${i}-${j}`}
+          href={siteConfig.social.whatsapp}
+          target="_blank"
+          rel="noreferrer"
+          className="underline font-medium hover:text-gold"
+        >
+          {part}
+        </a>
+      ) : (
+        part
+      )
+    );
+  });
 }
 
 export default function ChatWidget() {
