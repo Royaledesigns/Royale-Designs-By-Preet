@@ -82,7 +82,9 @@ function buildItem(p) {
   const isKids = p.category === 'kids-wear';
 
   let item = '    <item>\n';
-  item += tag('g:id', buildSku(p.handle));
+  // From the id (which never changes), matching the product page's sku — so a
+  // cleaned-up web address doesn't make Merchant Center see a new product.
+  item += tag('g:id', buildSku(p.id || p.handle));
   item += tag('g:title', clip(p.title, 150));
   item += tag('g:description', description);
   item += tag('g:link', `${SITE_URL}/product/${p.handle}`);

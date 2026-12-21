@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getCategory, getProduct, getProductsByCategory } from '@/lib/catalog';
 import Price from '@/components/Price';
 import ProductCard from '@/components/ProductCard';
@@ -112,6 +112,9 @@ export default async function ProductPage({ params }) {
   const { handle } = await params;
   const product = await getProduct(handle);
   if (!product) notFound();
+  // An old web address (see getProduct) — send visitors and Google to the
+  // current one with a permanent (308) redirect.
+  if (product.handle !== handle) permanentRedirect(`/product/${product.handle}`);
   const category = getCategory(product.category);
   const related = (await getProductsByCategory(product.category))
     .filter((p) => p.handle !== product.handle)
@@ -125,7 +128,9 @@ export default async function ProductPage({ params }) {
     name: product.title,
     image: [product.image, ...(product.extraImages || [])],
     description: buildSeoDescription(product),
-    sku: buildSku(product.handle),
+    // From the id, not the web address: the id never changes, so Google
+    // keeps treating this as the same product even if the address is cleaned up.
+    sku: buildSku(product.id || product.handle),
     brand: { '@type': 'Brand', name: siteConfig.name },
     // The business's real Google rating (see components/SiteConfig.js) —
     // this is one rating for the whole brand, not a per-product figure

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { track } from '@vercel/analytics';
 import { categories } from '@/data/products';
 import siteConfig from './SiteConfig';
+import { OCCASIONS } from '@/lib/occasions';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
@@ -56,6 +57,16 @@ export default function Footer() {
         </div>
 
         <div>
+          <h4 className="uppercase text-xs tracking-widest text-blush mb-4">Shop by occasion</h4>
+          <ul className="space-y-2 text-sm text-cream/80 mb-8">
+            {OCCASIONS.map((o) => (
+              <li key={o.slug}>
+                <Link href={`/occasion/${o.slug}`} className="hover:text-gold">
+                  {o.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
           <h4 className="uppercase text-xs tracking-widest text-blush mb-4">Support</h4>
           <ul className="space-y-2 text-sm text-cream/80">
             <li><Link href="/shipping-returns" className="hover:text-gold">Shipping & Returns</Link></li>

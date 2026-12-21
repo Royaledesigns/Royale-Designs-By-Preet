@@ -16,6 +16,8 @@ export const runtime = 'nodejs';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.royaledesigns.com.au';
 const FROM = `${siteConfig.name} <noreply@royaledesigns.com.au>`;
+// Keyed by the product id (which never changes; it equals the original web
+// address, so records saved before addresses could change still match).
 const sentKey = (id) => `product-notified:${id}`;
 
 const esc = (s) =>
@@ -80,7 +82,7 @@ async function loadContext(id) {
   const product = await getProduct(id);
   if (!product) return { error: 'Publish this product first — only published products can be emailed.' };
   const subscribers = await getAllSubscribers();
-  const alreadySentAt = (await kv.get(sentKey(product.handle))) || null;
+  const alreadySentAt = (await kv.get(sentKey(product.id || product.handle))) || null;
   return { product, subscribers, alreadySentAt };
 }
 
@@ -140,7 +142,7 @@ export async function POST(request) {
       }
     }
 
-    if (sent > 0) await kv.set(sentKey(ctx.product.handle), Date.now());
+    if (sent > 0) await kv.set(sentKey(ctx.product.id || ctx.product.handle), Date.now());
     if (sent === 0) {
       return NextResponse.json(
         { error: 'Resend refused the emails — check that royaledesigns.com.au is verified in Resend.' },

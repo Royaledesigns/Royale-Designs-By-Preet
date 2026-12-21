@@ -1,4 +1,5 @@
 import { getAllProducts, getCategories } from '@/lib/catalog';
+import { OCCASIONS } from '@/lib/occasions';
 
 // Same canonical domain as app/layout.js and app/robots.js — keep these in
 // sync if you ever change NEXT_PUBLIC_SITE_URL.
@@ -39,6 +40,13 @@ export default async function sitemap() {
     priority: 0.8,
   }));
 
+  const occasionEntries = OCCASIONS.map((o) => ({
+    url: `${SITE_URL}/occasion/${o.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }));
+
   const productEntries = products.map((p) => ({
     url: `${SITE_URL}/product/${p.handle}`,
     lastModified: new Date(p.updatedAt || Date.now()),
@@ -46,5 +54,5 @@ export default async function sitemap() {
     priority: 0.7,
   }));
 
-  return [...staticEntries, ...categoryEntries, ...productEntries];
+  return [...staticEntries, ...categoryEntries, ...occasionEntries, ...productEntries];
 }
