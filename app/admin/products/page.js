@@ -133,6 +133,9 @@ function ProductCard({ product, onSaved, onDeleted }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [generatingTitle, setGeneratingTitle] = useState(false);
+  // The title/description from just before "Write with AI" ran, so it
+  // can be undone; cleared once the card is saved.
+  const [beforeAi, setBeforeAi] = useState(null);
   const fileInputRef = useRef(null);
   const extraInputRef = useRef(null);
   const [uploadingExtras, setUploadingExtras] = useState(false);
@@ -202,6 +205,7 @@ function ProductCard({ product, onSaved, onDeleted }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not update.');
+      setBeforeAi(null);
       onSaved(data.product, product._localKey);
     } catch (err) {
       setError(err.message);
@@ -364,6 +368,7 @@ function ProductCard({ product, onSaved, onDeleted }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not save.');
+      setBeforeAi(null);
       onSaved(data.product, product._localKey);
     } catch (err) {
       setError(err.message);
@@ -372,24 +377,44 @@ function ProductCard({ product, onSaved, onDeleted }) {
     }
   }
 
-  async function generateTitle() {
+  // "✦ Write with AI": fills BOTH the title and the description from the
+  // photo (and whatever caption/notes are already in the description box) —
+  // see app/api/admin/write-listing/route.js. Nothing is saved until Save /
+  // Publish is pressed, and "Undo" puts the previous wording back.
+  async function writeWithAi() {
     if (!form.image) return;
     setGeneratingTitle(true);
     setError('');
     try {
-      const res = await fetch('/api/admin/generate-title', {
+      const res = await fetch('/api/admin/write-listing', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageUrl: form.image, category: form.category }),
+        body: JSON.stringify({
+          imageUrl: form.image,
+          category: form.category,
+          title: form.title,
+          description: form.description,
+          price: form.price,
+          customStitch: form.customStitch,
+        }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not generate a title.');
+      if (!res.ok) throw new Error(data.error || 'Could not write the listing.');
+      setBeforeAi({ title: form.title, description: form.description });
       set('title', data.title);
+      set('description', data.description);
     } catch (err) {
       setError(err.message);
     } finally {
       setGeneratingTitle(false);
     }
+  }
+
+  function undoAi() {
+    if (!beforeAi) return;
+    set('title', beforeAi.title);
+    set('description', beforeAi.description);
+    setBeforeAi(null);
   }
 
   async function remove() {
@@ -530,11 +555,11 @@ function ProductCard({ product, onSaved, onDeleted }) {
             <label className="block text-xs uppercase tracking-wide text-forest/80">Title</label>
             <button
               type="button"
-              onClick={generateTitle}
+              onClick={writeWithAi}
               disabled={generatingTitle || !form.image}
               className="text-[11px] uppercase tracking-wide text-gold-dark hover:text-gold disabled:opacity-50 disabled:hover:text-gold-dark"
             >
-              {generatingTitle ? 'Generating…' : '✦ Generate title with AI'}
+              {generatingTitle ? 'Writing…' : '✦ Write title & description with AI'}
             </button>
           </div>
           <input
@@ -576,11 +601,22 @@ function ProductCard({ product, onSaved, onDeleted }) {
         </div>
 
         <div>
-          <label className="block text-xs uppercase tracking-wide text-forest/80 mb-1">Description</label>
+          <div className="flex items-center justify-between mb-1">
+            <label className="block text-xs uppercase tracking-wide text-forest/80">Description</label>
+            {beforeAi && (
+              <button
+                type="button"
+                onClick={undoAi}
+                className="text-[11px] uppercase tracking-wide text-forest/70 hover:text-gold underline underline-offset-2"
+              >
+                Undo AI text
+              </button>
+            )}
+          </div>
           <textarea
             value={form.description}
             onChange={(e) => set('description', e.target.value)}
-            rows={2}
+            rows={4}
             className="w-full border border-forest/20 rounded-sm px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gold"
           />
         </div>
