@@ -16,8 +16,15 @@ import { getCategories } from '@/lib/catalog';
 // GEMINI_API_KEY as the chat; tries the stronger vision model first and a
 // lighter one if Google is busy or the free daily quota is used up.
 export const runtime = 'nodejs';
+// Room for a slow AI answer plus a fallback, so the page gets a real
+// message instead of Vercel's own timeout page.
+export const maxDuration = 60;
 
-const MODELS = (process.env.GEMINI_LISTING_MODELS || `${process.env.GEMINI_MODEL || 'gemini-3.8-flash'},gemini-3.5-flash-lite`)
+// The fast Flash-Lite models go first: the stronger gemini-3.8-flash often
+// took 80+ seconds on the free tier or was turned away as "high demand"
+// (Dec 2026), and Flash-Lite answers in a few seconds. It stays last as a
+// fallback.
+const MODELS = (process.env.GEMINI_LISTING_MODELS || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash')
   .split(',')
   .map((m) => m.trim())
   .filter(Boolean);
@@ -122,6 +129,8 @@ export async function POST(request) {
     let res;
     try {
       res = await fetch(apiUrl(model), {
+        // Give up on one model after 20 seconds and try the next.
+        signal: AbortSignal.timeout(20000),
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({

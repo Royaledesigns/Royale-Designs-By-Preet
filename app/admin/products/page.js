@@ -398,8 +398,12 @@ function ProductCard({ product, onSaved, onDeleted }) {
           customStitch: form.customStitch,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not write the listing.');
+      // A timeout from Vercel comes back as a plain-text page, not JSON —
+      // show a clear message instead of a JSON parse error.
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.title) {
+        throw new Error(data.error || 'The AI took too long — try again, or write it yourself.');
+      }
       setBeforeAi({ title: form.title, description: form.description });
       set('title', data.title);
       set('description', data.description);
