@@ -131,7 +131,9 @@ export async function POST(request) {
               parts: [{ text: prompt }, { inlineData: { mimeType, data: imageBase64 } }],
             },
           ],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.5, maxOutputTokens: 500 },
+          // Room for the model's "thinking" as well as the reply — at 500 the
+          // stronger model's answer was cut off mid-JSON (Dec 2026).
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.5, maxOutputTokens: 4096 },
         }),
         cache: 'no-store',
       });

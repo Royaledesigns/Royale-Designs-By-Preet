@@ -161,7 +161,8 @@ async function askGemini(apiKey, systemPrompt, contents) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents,
-          generationConfig: { maxOutputTokens: 400, temperature: 0.4 },
+          // Generous cap: thinking models count their thinking against it too.
+          generationConfig: { maxOutputTokens: 2048, temperature: 0.4 },
         }),
         cache: 'no-store',
       });
