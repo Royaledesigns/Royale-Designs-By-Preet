@@ -132,17 +132,9 @@ export default async function ProductPage({ params }) {
     // keeps treating this as the same product even if the address is cleaned up.
     sku: buildSku(product.id || product.handle),
     brand: { '@type': 'Brand', name: siteConfig.name },
-    // The business's real Google rating (see components/SiteConfig.js) —
-    // this is one rating for the whole brand, not a per-product figure
-    // (there's no real per-product review data), but Google explicitly
-    // allows and expects a brand-level aggregateRating to be repeated
-    // across every Product on the site this way.
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: siteConfig.googleRating.value,
-      reviewCount: siteConfig.googleRating.count,
-      bestRating: 5,
-    },
+    // No aggregateRating: there are no real per-product reviews, and
+    // Google's rules don't allow a store-wide rating copied from the Google
+    // Business Profile to be shown as each product's rating.
     offers: {
       '@type': 'Offer',
       url: `${SITE_URL}/product/${product.handle}`,
