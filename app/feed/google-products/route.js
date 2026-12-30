@@ -1,6 +1,7 @@
 import { getAllProducts, getCategory } from '@/lib/catalog';
 import siteConfig from '@/components/SiteConfig';
 import { createHash } from 'crypto';
+import { productColour } from '@/lib/colour';
 
 // Product list for Google Merchant Center (free listings). Merchant Center
 // is pointed at this URL once ("Add products" -> "Add multiple products" ->
@@ -76,7 +77,7 @@ function buildItem(p) {
 
   const extras = (p.extraImages || [])
     .filter((u) => typeof u === 'string' && /^https:\/\//.test(u))
-    .slice(0, 3);
+    .slice(0, 10); // Google accepts up to 10 extra photos per product.
 
   const isJewellery = p.category === 'jewellery';
   const isKids = p.category === 'kids-wear';
@@ -97,6 +98,9 @@ function buildItem(p) {
   item += tag('g:identifier_exists', 'no');
   item += tag('g:google_product_category', googleCategory(p.category));
   item += tag('g:product_type', category?.label || 'Ethnic Wear');
+  // Colour read from the title (or the product's own colour field) — Merchant
+  // Center asks for it on clothing so shoppers filtering by colour find it.
+  item += tag('g:color', clip(productColour(p), 100));
   if (!isJewellery) {
     item += tag('g:gender', isKids ? 'unisex' : 'female');
     item += tag('g:age_group', isKids ? 'kids' : 'adult');

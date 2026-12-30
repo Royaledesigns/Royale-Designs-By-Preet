@@ -8,6 +8,7 @@ import AddToCartForm from '@/components/AddToCartForm';
 import siteConfig from '@/components/SiteConfig';
 import { buildShippingDetails, shippingCountries } from '@/lib/shipping';
 import { createHash } from 'crypto';
+import { productColour } from '@/lib/colour';
 
 // Same canonical domain as app/layout.js — used below for the Product
 // structured data's absolute URL.
@@ -132,6 +133,8 @@ export default async function ProductPage({ params }) {
     // keeps treating this as the same product even if the address is cleaned up.
     sku: buildSku(product.id || product.handle),
     brand: { '@type': 'Brand', name: siteConfig.name },
+    // Same colour as the Merchant Center feed (lib/colour.js).
+    ...(productColour(product) ? { color: productColour(product) } : {}),
     // No aggregateRating: there are no real per-product reviews, and
     // Google's rules don't allow a store-wide rating copied from the Google
     // Business Profile to be shown as each product's rating.
