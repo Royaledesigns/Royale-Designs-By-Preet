@@ -45,6 +45,17 @@ const MAX_MESSAGE_CHARS = 500;
 const WHATSAPP_FALLBACK =
   "Sorry, I can't answer right now. Please message us on WhatsApp and we'll help you straight away.";
 
+// The chat window turns the word "WhatsApp" into a button with the correct
+// link, so any WhatsApp web address the AI writes itself is removed — the AI
+// sometimes garbles these (e.g. "wa.memessage/…"), which would be a dead link.
+function cleanReply(text) {
+  return String(text || '')
+    .replace(/[ \t]*[:\-–—]?[ \t]*\(?\s*(?:https?:\/\/)?(?:www\.)?(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com|whatsapp\.com\/(?!channel))[^\s)]*\)?/gi, '')
+    .replace(/[ \t]+([.,!?])/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 function plainText(text, status = 200) {
   return new Response(text, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }
@@ -106,7 +117,7 @@ async function buildSystemPrompt() {
 Rules:
 - Use ONLY the facts and the product list below. Never invent prices, delivery times, stock, sizes, fabrics or policies. If you don't know (e.g. an existing order's status, exact measurements of a piece, fabric availability), say so and suggest messaging on WhatsApp.
 - When someone wants outfit ideas (an occasion, colour, budget or style), suggest up to 3 matching pieces from the product list. For each, give the name, price and its full link exactly as listed. Skip SOLD OUT pieces unless asked. If nothing matches, say so honestly and mention that any design can be custom made — message on WhatsApp.
-- To order, check sizes or discuss customising, send them to WhatsApp.
+- To order, check sizes or discuss customising, send them to WhatsApp. Just write \"message us on WhatsApp\" — never write a WhatsApp web address or link (the chat window adds the button itself).
 - Never ask for personal details (address, phone, measurements, payment). Those are shared on WhatsApp.
 - We never offer discounts, sales or coupon codes; politely explain prices reflect handcrafted quality.
 - Keep replies short and warm: 1–3 sentences plus any product links. Plain text, no markdown, no bold, no bullet symbols.
@@ -230,5 +241,5 @@ export async function POST(request) {
   addTurn(contents, 'user', message);
 
   const reply = await askGemini(apiKey, await buildSystemPrompt(), contents);
-  return plainText(reply || WHATSAPP_FALLBACK);
+  return plainText(cleanReply(reply) || WHATSAPP_FALLBACK);
 }

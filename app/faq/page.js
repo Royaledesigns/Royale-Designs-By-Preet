@@ -1,4 +1,5 @@
 import siteConfig from '@/components/SiteConfig';
+import { SHIPPING_REGIONS } from '@/lib/shipping';
 
 export const metadata = {
   title: 'FAQ',
@@ -33,7 +34,7 @@ const faqs = [
   },
   {
     q: 'Do you ship internationally?',
-    a: `We currently deliver to ${siteConfig.shipsTo.join(', ')} — select your country at checkout to see shipping options.`,
+    a: `We currently deliver to ${siteConfig.shipsTo.join(', ')} — ${siteConfig.onlineCheckout ? 'select your country at checkout to see shipping options' : `standard shipping is $${SHIPPING_REGIONS.AU.amount / 100} AUD within Australia, $${SHIPPING_REGIONS.NZ.amount / 100} AUD to New Zealand and $${SHIPPING_REGIONS.INTL.amount / 100} AUD to the USA, Canada, UK and Europe`}.`,
   },
   {
     q: 'What currency am I charged in?',
