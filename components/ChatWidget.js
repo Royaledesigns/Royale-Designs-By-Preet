@@ -16,7 +16,9 @@ const GREETING = `Hi! I can help you find an outfit for your occasion, or answer
 // round-trip. Prices and times come from lib/shipping.js, the same source
 // as the product pages and Google's shipping info, so they can't drift.
 // Anything else goes to the AI assistant.
-const REGION_LABELS = { AU: 'Australia', NZ: 'New Zealand', INTL: 'the USA, Canada, UK or Europe' };
+// INTL here only answers for Europe — USA, Canada and UK get their own
+// faster reply above (FAST_TOTAL_DAYS).
+const REGION_LABELS = { AU: 'Australia', NZ: 'New Zealand', INTL: 'Europe' };
 const MAKING_TIME = `${Math.round(HANDLING_TIME_DAYS.min / 7)}–${Math.round(HANDLING_TIME_DAYS.max / 7)} weeks`;
 const SUPPORTED_COUNTRY_ALIASES = [
   { region: 'AU', names: ['australia', 'aus'] },
