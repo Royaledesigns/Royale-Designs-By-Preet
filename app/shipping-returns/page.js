@@ -31,8 +31,12 @@ export default function ShippingReturnsPage() {
               for availability and pricing.
             </li>
             <li>
-              International Standard Shipping: estimated 6–9 business days from dispatch, depending on
-              destination and customs processing.
+              USA, Canada and United Kingdom: delivered in an estimated 7–14 business days from
+              ordering, making time included.
+            </li>
+            <li>
+              International Standard Shipping (Europe): estimated 6–9 business days from dispatch,
+              depending on destination and customs processing.
             </li>
             <li>
               International Express Shipping: estimated 3–6 business days from dispatch — message us

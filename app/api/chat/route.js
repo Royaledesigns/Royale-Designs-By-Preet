@@ -1,6 +1,6 @@
 import siteConfig from '@/components/SiteConfig';
 import { getAllProducts, getCategories } from '@/lib/catalog';
-import { SHIPPING_REGIONS, HANDLING_TIME_DAYS } from '@/lib/shipping';
+import { SHIPPING_REGIONS, HANDLING_TIME_DAYS, FAST_TOTAL_DAYS } from '@/lib/shipping';
 import { kv, isKvConfigured } from '@/lib/kv';
 
 // Powers the "Chat with us" widget (components/ChatWidget.js) on every
@@ -57,15 +57,14 @@ function jsonError(message, status) {
 
 function shippingFacts() {
   const handling = `${Math.round(HANDLING_TIME_DAYS.min / 7)}–${Math.round(HANDLING_TIME_DAYS.max / 7)} weeks`;
-  const lines = [];
-  const labels = { AU: 'Australia', NZ: 'New Zealand', INTL: 'USA, Canada, United Kingdom and Europe' };
-  for (const [key, region] of Object.entries(SHIPPING_REGIONS)) {
-    if (region.pickup || !labels[key]) continue;
-    lines.push(
-      `- ${labels[key]}: $${region.amount / 100} AUD standard shipping, about ${region.delivery.min}–${region.delivery.max} business days after dispatch.`
-    );
-  }
-  return `Every piece is made to order: making takes about ${handling} before dispatch, then shipping:\n${lines.join('\n')}\nExpress shipping is available on request — price quoted on WhatsApp. International orders may have customs duties or import taxes charged by the destination country; these are the customer's responsibility.`;
+  const intl = SHIPPING_REGIONS.INTL;
+  const lines = [
+    `- Australia: $${SHIPPING_REGIONS.AU.amount / 100} AUD standard shipping. Making takes about ${handling}, then about ${SHIPPING_REGIONS.AU.delivery.min}–${SHIPPING_REGIONS.AU.delivery.max} business days for delivery.`,
+    `- New Zealand: $${SHIPPING_REGIONS.NZ.amount / 100} AUD standard shipping. Making takes about ${handling}, then about ${SHIPPING_REGIONS.NZ.delivery.min}–${SHIPPING_REGIONS.NZ.delivery.max} business days for delivery.`,
+    `- USA, Canada and United Kingdom: $${intl.amount / 100} AUD standard shipping. Delivered in about ${FAST_TOTAL_DAYS.min}–${FAST_TOTAL_DAYS.max} business days from ordering, making time included.`,
+    `- Europe: $${intl.amount / 100} AUD standard shipping. Making takes about ${handling}, then about ${intl.delivery.min}–${intl.delivery.max} business days for delivery.`,
+  ];
+  return `Every piece is made to order. Delivery by destination:\n${lines.join('\n')}\nExpress shipping is available on request — price quoted on WhatsApp. International orders may have customs duties or import taxes charged by the destination country; these are the customer's responsibility.`;
 }
 
 function orderingFacts() {

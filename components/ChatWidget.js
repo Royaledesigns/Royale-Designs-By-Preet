@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import siteConfig from '@/components/SiteConfig';
-import { SHIPPING_REGIONS, HANDLING_TIME_DAYS } from '@/lib/shipping';
+import { SHIPPING_REGIONS, HANDLING_TIME_DAYS, FAST_TOTAL_DAYS } from '@/lib/shipping';
 
 // Floating "chat with us" widget shown on every page (mounted once in
 // app/layout.js). Answers common questions (shipping, sizing, returns,
@@ -21,9 +21,9 @@ const MAKING_TIME = `${Math.round(HANDLING_TIME_DAYS.min / 7)}–${Math.round(HA
 const SUPPORTED_COUNTRY_ALIASES = [
   { region: 'AU', names: ['australia', 'aus'] },
   { region: 'NZ', names: ['new zealand', 'nz'] },
-  { region: 'INTL', names: ['usa', 'us', 'united states', 'america'] },
-  { region: 'INTL', names: ['canada'] },
-  { region: 'INTL', names: ['uk', 'united kingdom', 'britain', 'england', 'scotland', 'wales'] },
+  { region: 'INTL', fast: 'the USA', names: ['usa', 'us', 'united states', 'america'] },
+  { region: 'INTL', fast: 'Canada', names: ['canada'] },
+  { region: 'INTL', fast: 'the UK', names: ['uk', 'united kingdom', 'britain', 'england', 'scotland', 'wales'] },
   {
     region: 'INTL',
     names: [
@@ -42,8 +42,8 @@ const KNOWN_UNSUPPORTED_COUNTRIES = [
 ];
 
 function findShippingRegion(lowerText) {
-  for (const { region, names } of SUPPORTED_COUNTRY_ALIASES) {
-    if (names.some((n) => lowerText.includes(n))) return region;
+  for (const entry of SUPPORTED_COUNTRY_ALIASES) {
+    if (entry.names.some((n) => lowerText.includes(n))) return entry;
   }
   return null;
 }
@@ -54,8 +54,13 @@ function getInstantShippingReply(text) {
   const lower = text.toLowerCase();
   if (!/\b(ship|shipping|deliver|delivery|send)\b/i.test(lower)) return null;
 
-  const region = findShippingRegion(lower);
-  if (region) {
+  const match = findShippingRegion(lower);
+  if (match?.fast) {
+    const info = SHIPPING_REGIONS[match.region];
+    return `Yes, we ship to ${match.fast}: $${info.amount / 100} AUD standard shipping, and your outfit arrives in about ${FAST_TOTAL_DAYS.min}–${FAST_TOTAL_DAYS.max} business days from ordering, making time included. Express is available on request, just ask on WhatsApp.`;
+  }
+  if (match) {
+    const region = match.region;
     const info = SHIPPING_REGIONS[region];
     return `Yes, we ship to ${REGION_LABELS[region]}: $${info.amount / 100} AUD standard shipping, about ${info.delivery.min}–${info.delivery.max} business days after dispatch. Every piece is made to order, so allow about ${MAKING_TIME} for making first. Express is available on request, just ask on WhatsApp.`;
   }

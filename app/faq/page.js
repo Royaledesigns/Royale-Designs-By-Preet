@@ -49,7 +49,7 @@ const faqs = [
   },
   {
     q: 'How long will my order take?',
-    a: 'Every piece is made to order, so please allow processing time before dispatch. Once shipped, Australian orders typically arrive in 5–7 business days with Standard Shipping or 1–4 business days with Express Shipping, and international orders in 6–9 business days with Standard Shipping or 3–6 business days with Express Shipping. Message us on WhatsApp for Express pricing and availability.',
+    a: 'Every piece is made to order, so please allow processing time before dispatch. Once shipped, Australian orders typically arrive in 5–7 business days with Standard Shipping or 1–4 business days with Express Shipping, and other international orders in 6–9 business days with Standard Shipping or 3–6 business days with Express Shipping. Orders to the USA, Canada and the United Kingdom arrive in about 7–14 business days from ordering, making time included. Message us on WhatsApp for Express pricing and availability.',
   },
   {
     q: 'What is your returns policy?',
